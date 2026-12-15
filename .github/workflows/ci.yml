@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+      - name: Testes, demo e gráfico
+        run: |
+          chmod +x bin/ara585
+          go vet ./...
+          go test ./... -count=1
+          ./bin/ara585 --version
+          ./bin/ara585 demo
+          ./bin/ara585 grafico /tmp/ara585-grafico.svg
+          diff assets/grafico.svg /tmp/ara585-grafico.svg
+          ./bin/ara585 analisar exemplo/fazenda.json > /dev/null
+          ./bin/ara585 estimativa 280 3 4 60
